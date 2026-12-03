@@ -1,7 +1,11 @@
 import { Observable } from '../observable'
 import { Stream } from '../stream'
 import { StreamTupleValues } from '../types'
-import { checkStreamOrObservableInput, getGlobalFluthFactory } from '../utils'
+import {
+  checkStreamOrObservableInput,
+  getGlobalFluthFactory,
+  createHandledReject,
+} from '../utils'
 
 /**
  * race takes multiple streams or Observable, and returns a stream that emits the first value of all the input streams.
@@ -41,7 +45,7 @@ export const promiseRace = <T extends (Stream | Observable)[]>(...args$: T) => {
       (error) => {
         if (firstIndex === null) firstIndex = index
         if (firstIndex === index) {
-          stream$.next(Promise.reject(error), finishFlag)
+          stream$.next(createHandledReject(error), finishFlag)
         }
       },
     )

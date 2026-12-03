@@ -46,6 +46,7 @@
     "lint:check": "eslint",
     "check:pkg": "publint --strict && attw --pack .",
     "test:smoke": "node -e 'import(\"fluth\").then(({ $, Stream }) => { const s = $({ n: 1 }); let out; s.then(v => { out = v.n }); s.set(d => { d.n = 42 }); if (!(s instanceof Stream) || out !== 42) process.exit(1); console.log(\"ESM OK:\", out); })' && node -e 'const { $, Stream } = require(\"fluth\"); const s = $({ n: 1 }); let out; s.then(v => { out = v.n }); s.set(d => { d.n = 42 }); if (!(s instanceof Stream) || out !== 42) process.exit(1); console.log(\"CJS OK:\", out);'",
+    "test:host": "node test/host/unhandled-rejection.host.mjs",
     "coverage": "vitest run --coverage",
     "release": "standard-version",
     "release-major": "standard-version --release-as major",

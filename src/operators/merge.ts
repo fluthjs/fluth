@@ -1,6 +1,10 @@
 import { Observable } from '../observable'
 import { Stream } from '../stream'
-import { checkStreamOrObservableInput, useUnsubscribeCallback } from '../utils'
+import {
+  checkStreamOrObservableInput,
+  useUnsubscribeCallback,
+  createHandledReject,
+} from '../utils'
 import { StreamTupleValues } from '../types'
 import { getGlobalFluthFactory } from '../utils'
 
@@ -30,7 +34,7 @@ export const merge = <T extends (Stream | Observable)[]>(...args$: T) => {
   const completeCallback = () => (finishCount += 1)
   const next = (data: any, promiseStatus: 'resolved' | 'rejected') => {
     stream$.next(
-      promiseStatus === 'resolved' ? data : Promise.reject(data),
+      promiseStatus === 'resolved' ? data : createHandledReject(data),
       finishCount === args$.length,
     )
   }

@@ -1,6 +1,12 @@
 import { produce, createDraft, finishDraft } from 'limu'
 import type { Stream } from './stream'
-import { safeCallback, isObjectLike, isAsyncFunction, isPromiseLike } from './utils'
+import {
+  safeCallback,
+  isObjectLike,
+  isAsyncFunction,
+  isPromiseLike,
+  suppressUnhandledRejection,
+} from './utils'
 import {
   OnFulfilled,
   OnRejected,
@@ -592,7 +598,12 @@ export class Observable<T = any> {
 
     // use reduce from left to right to compose plugins
     return executeAll.reduce((prevResult, plugin) => {
-      return safeCallback(() => plugin({ ...context, result: prevResult }))() ?? prevResult
+      const nextResult =
+        safeCallback(() => plugin({ ...context, result: prevResult }))() ?? prevResult
+      if (nextResult !== prevResult) {
+        suppressUnhandledRejection(prevResult)
+      }
+      return nextResult
     }, context.result)
   }
 
@@ -755,9 +766,15 @@ export class Observable<T = any> {
     this._cacheRootPromise = rootPromise
     try {
       const processorResult = nodeProcessor()
-      if (this._root?._rootPromise !== rootPromise) return
+      if (this._root?._rootPromise !== rootPromise) {
+        suppressUnhandledRejection(processorResult)
+        return
+      }
       const result = this.#runExecutePlugin(processorResult)
-      if (this._root?._rootPromise !== rootPromise) return
+      if (this._root?._rootPromise !== rootPromise) {
+        suppressUnhandledRejection(result)
+        return
+      }
       this.#executeResult(result, status, rootPromise)
     } catch (error) {
       console.error(error)

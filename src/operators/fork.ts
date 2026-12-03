@@ -1,6 +1,10 @@
 import { Observable } from '../observable'
 import { Stream } from '../stream'
-import { getGlobalFluthFactory, checkStreamOrObservableInput } from '../utils'
+import {
+  getGlobalFluthFactory,
+  checkStreamOrObservableInput,
+  createHandledReject,
+} from '../utils'
 
 /**
  * fork takes a stream or Observable, and returns a stream that emits the same value as the input stream.
@@ -30,7 +34,7 @@ export const fork = <T>(arg$: Stream<T> | Observable<T>, autoUnsubscribe = true)
   // fork the arg$ stream
   const observable$ = arg$.thenImmediate(
     (value) => stream$.next(value, finishFlag),
-    (value) => stream$.next(Promise.reject(value), finishFlag),
+    (value) => stream$.next(createHandledReject(value), finishFlag),
   )
 
   const argAfterUnsubscribe = () =>

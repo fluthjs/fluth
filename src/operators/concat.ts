@@ -1,7 +1,11 @@
 import { Observable } from '../observable'
 import { Stream } from '../stream'
 import { StreamTupleValues, PromiseStatus } from '../types'
-import { getGlobalFluthFactory, checkStreamOrObservableInput } from '../utils'
+import {
+  getGlobalFluthFactory,
+  checkStreamOrObservableInput,
+  createHandledReject,
+} from '../utils'
 
 /**
  * concat takes multiple streams or Observable, and return a stream that emits values in the order of the input streams.
@@ -32,7 +36,7 @@ export const concat = <T extends (Stream | Observable)[]>(...args$: T) => {
   const next = (data: any, promiseStatus: PromiseStatus, index: number) => {
     if (index === 0 || finishFlag[index - 1]) {
       stream$.next(
-        promiseStatus === PromiseStatus.RESOLVED ? data : Promise.reject(data),
+        promiseStatus === PromiseStatus.RESOLVED ? data : createHandledReject(data),
         finishFlag.every((flag) => flag),
       )
       if (finishFlag[index] && unsubscribeFlag[index + 1]) {
