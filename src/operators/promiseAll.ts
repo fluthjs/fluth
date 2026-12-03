@@ -5,6 +5,7 @@ import {
   getGlobalFluthFactory,
   useUnsubscribeCallback,
   checkStreamOrObservableInput,
+  createHandledReject,
 } from '../utils'
 
 /**
@@ -35,7 +36,7 @@ const promiseAllImpl = <T extends (Stream | Observable)[]>(
     if (promiseStatus.every((status) => status !== PromiseStatus.PENDING)) {
       stream$.next(
         promiseStatus.some((status) => status === PromiseStatus.REJECTED)
-          ? Promise.reject([...payload])
+          ? createHandledReject([...payload])
           : [...payload],
         finishCount === args$.length,
       )

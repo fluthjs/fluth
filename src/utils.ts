@@ -35,6 +35,22 @@ export const isPromiseLike = <T = any>(payload: unknown): payload is PromiseLike
   )
 }
 
+const noop = () => undefined
+
+export const createHandledReject = <T = never>(reason: unknown): Promise<T> => {
+  const rejected = Promise.reject<T>(reason)
+  rejected.then(undefined, noop)
+  return rejected
+}
+
+export const suppressUnhandledRejection = (value: unknown): void => {
+  try {
+    Promise.prototype.then.call(value, undefined, noop)
+  } catch {
+    return
+  }
+}
+
 export const isAsyncFunction = (fn: any): fn is (...args: any[]) => PromiseLike<any> => {
   return (
     typeof fn === 'function' &&

@@ -2,7 +2,11 @@ import { Observable } from '../observable'
 import { Stream } from '../stream'
 import { useUnsubscribeCallback } from '../utils'
 import { StreamTupleValues, PromiseStatus } from '../types'
-import { getGlobalFluthFactory, checkStreamOrObservableInput } from '../utils'
+import {
+  getGlobalFluthFactory,
+  checkStreamOrObservableInput,
+  createHandledReject,
+} from '../utils'
 
 /**
  * combine takes multiple streams or Observable, and return a stream that emits values from all the input streams.
@@ -38,7 +42,7 @@ export const combine = <T extends (Stream | Observable)[]>(...args$: T) => {
     if (promiseStatus.every((status) => status !== PromiseStatus.PENDING))
       stream$.next(
         promiseStatus.some((status) => status === PromiseStatus.REJECTED)
-          ? Promise.reject([...payload])
+          ? createHandledReject([...payload])
           : [...payload],
         finishCount === args$.length,
       )

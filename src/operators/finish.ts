@@ -2,7 +2,11 @@ import { Observable } from '../observable'
 import { Stream } from '../stream'
 import { useUnsubscribeCallback } from '../utils'
 import { StreamTupleValues, PromiseStatus } from '../types'
-import { getGlobalFluthFactory, checkStreamOrObservableInput } from '../utils'
+import {
+  getGlobalFluthFactory,
+  checkStreamOrObservableInput,
+  createHandledReject,
+} from '../utils'
 
 /**
  * @description
@@ -37,7 +41,7 @@ export const finish = <T extends (Stream | Observable)[]>(...args$: T) => {
   }
   const next = () => {
     if (finishCount === args$.length) {
-      stream$.next(rejectFlag ? Promise.reject([...payload]) : [...payload], true)
+      stream$.next(rejectFlag ? createHandledReject([...payload]) : [...payload], true)
     }
   }
 

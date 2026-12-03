@@ -2,7 +2,11 @@ import { Observable } from '../observable'
 import { Stream } from '../stream'
 import { finish } from './finish'
 import { PromiseStatus } from '../types'
-import { checkStreamOrObservableInput, getGlobalFluthFactory } from '../utils'
+import {
+  checkStreamOrObservableInput,
+  getGlobalFluthFactory,
+  createHandledReject,
+} from '../utils'
 
 /**
  * partition takes a stream or Observable, and a predicate function that takes value and index as arguments.
@@ -38,12 +42,12 @@ export const partition = <T>(
   const next = (data: any, promiseStatus: PromiseStatus, flag: boolean) => {
     if (flag) {
       selectedStream$.next(
-        promiseStatus === PromiseStatus.RESOLVED ? data : Promise.reject(data),
+        promiseStatus === PromiseStatus.RESOLVED ? data : createHandledReject(data),
         finishFlag,
       )
     } else {
       unselectedStream$.next(
-        promiseStatus === PromiseStatus.RESOLVED ? data : Promise.reject(data),
+        promiseStatus === PromiseStatus.RESOLVED ? data : createHandledReject(data),
         finishFlag,
       )
     }
